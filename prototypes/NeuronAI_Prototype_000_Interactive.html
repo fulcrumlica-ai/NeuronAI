@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>NeuronAI · Prototype 000 · Three Neurons</title>
+<style>
+:root { color-scheme: dark; --bg:#0e1220; --panel:#171c2e; --border:#343c57; --text:#e9efff; --muted:#a5afca; --cyan:#70dbfb; --green:#9ef4ab; --amber:#ffcc87; }
+*{box-sizing:border-box} body{margin:0;background:radial-gradient(ellipse at 50% -10%,#243456 0%,var(--bg) 55%);font-family:Inter,system-ui,Arial,sans-serif;color:var(--text);min-height:100vh} main{max-width:940px;margin:auto;padding:38px 24px 60px} h1{font-size:clamp(24px,4vw,35px);margin:0 0 8px;letter-spacing:-.04em}.subtitle{color:var(--muted);margin:0 0 26px;line-height:1.55}.tag{display:inline-block;color:var(--green);font-size:11px;font-weight:700;letter-spacing:.13em;text-transform:uppercase;margin-bottom:11px}.panel{background:rgba(23,28,46,.92);border:1px solid var(--border);border-radius:17px;padding:22px;margin-bottom:18px}.graph{display:flex;align-items:center;justify-content:center;gap:9px;flex-wrap:nowrap;padding:15px 0}.neuron{width:clamp(104px,19vw,170px);height:clamp(104px,19vw,170px);border-radius:50%;background:#242c44;border:2px solid #516181;display:flex;align-items:center;justify-content:center;flex-direction:column;transition:.2s;position:relative;flex-shrink:0}.neuron.fire{background:#25677d;border-color:#a1f3ff;box-shadow:0 0 40px #54c8ff55;animation:pop .25s ease-out}.neuron .name{font-weight:800;font-size:clamp(18px,4vw,28px)}.neuron .value{font-size:clamp(12px,2.5vw,16px);font-weight:700;color:var(--cyan);font-variant-numeric:tabular-nums;margin-top:4px}.neuron .spikes{font-size:11px;color:var(--muted);margin-top:4px}.arrow{min-width:28px;flex:1;display:flex;align-items:center;color:var(--amber);gap:2px;justify-content:center;white-space:nowrap;font-size:13px;flex-direction:column}.arrow .line{height:2px;width:100%;background:linear-gradient(90deg,#5a7894,#9fdbda);position:relative}.arrow .line:after{content:"";position:absolute;right:0;top:-4px;border-left:7px solid #9fdbda;border-top:5px solid transparent;border-bottom:5px solid transparent}.arrow small{color:var(--muted);font-size:10px}.controls{display:flex;flex-wrap:wrap;align-items:center;gap:10px}button{border:1px solid #4a6687;background:#2a425e;color:#f2faff;border-radius:10px;padding:12px 16px;cursor:pointer;font-weight:700;font-size:14px}button:hover{background:#375a7a}button.primary{background:#20768a;border-color:#5cb6c9}button.primary:hover{background:#2b90a5}button.secondary{background:transparent;border-color:#4a536e;color:var(--muted)}.counter{margin-left:auto;color:var(--muted);font-variant-numeric:tabular-nums;font-size:14px}.counter strong{color:var(--text)}.state{border-top:1px solid #343c57;margin-top:18px;padding-top:17px;color:var(--text);min-height:40px}.message{font-size:15px;font-weight:650}.hint{color:var(--muted);font-size:13px;line-height:1.6}.log{background:#10182a;border-radius:9px;border:1px solid #303e58;padding:12px 16px;height:210px;overflow:auto;display:flex;flex-direction:column;gap:7px;font-size:13px;font-family:ui-monospace,Consolas,monospace}.entry{border-bottom:1px solid #253248;padding-bottom:7px;color:#aebcd6}.entry strong{color:#b0f2ff}.entry.fire{color:#aff1ce}.columns{display:grid;grid-template-columns:1fr 1fr;gap:16px}.mini-title{font-size:13px;font-weight:700;letter-spacing:.02em;margin:0 0 10px;color:#eaf5ff}.code{padding:13px 16px;border-radius:10px;background:#111729;border:1px solid #313d57;white-space:pre-wrap;font:12px/1.8 ui-monospace,monospace;color:#bce4ff;word-break:break-word}.footer{color:var(--muted);font-size:12px;line-height:1.6}@keyframes pop{0%{transform:scale(1)}50%{transform:scale(1.055)}100%{transform:scale(1)}}@media(max-width:640px){main{padding:26px 12px}.panel{padding:15px}.arrow{min-width:19px}.arrow small{font-size:9px}.columns{grid-template-columns:1fr}.counter{margin-left:0;width:100%}.graph{gap:3px}}
+</style>
+</head>
+<body><main>
+<div class="tag">NeuronAI / Research Prototype 000</div>
+<h1>Three Neurons · First Signal</h1>
+<p class="subtitle">Stimulate neuron A repeatedly. It accumulates input until it crosses a threshold, then fires a weighted event to B. Neuron B can eventually trigger C. <strong>No training or learning yet.</strong></p>
+<section class="panel" aria-label="Interactive neural network">
+<div class="graph">
+<div class="neuron" id="neuron-A"><span class="name">A</span><span class="value" id="value-A">0 / 3</span><span class="spikes" id="spikes-A">0 spikes</span></div>
+<div class="arrow"><small>weight +1</small><span class="line"></span></div>
+<div class="neuron" id="neuron-B"><span class="name">B</span><span class="value" id="value-B">0 / 2</span><span class="spikes" id="spikes-B">0 spikes</span></div>
+<div class="arrow"><small>weight +1</small><span class="line"></span></div>
+<div class="neuron" id="neuron-C"><span class="name">C</span><span class="value" id="value-C">0 / 2</span><span class="spikes" id="spikes-C">0 spikes</span></div>
+</div>
+<div class="controls">
+<button class="primary" id="pulse">+1 Stimulus to A</button><button id="pulse3">+3 Stimuli</button><button id="pulse12">Run 12</button><button class="secondary" id="reset">Reset</button>
+<div class="counter">External pulses: <strong id="pulse-count">0</strong></div>
+</div>
+<div class="state"><span class="message" id="status" aria-live="polite">Ready. Press “+1 Stimulus to A”.</span></div>
+</section>
+<div class="columns">
+<section class="panel"><h2 class="mini-title">Spike Event Log</h2><div class="log" id="log" aria-live="polite"><div class="entry">No input delivered yet.</div></div></section>
+<section class="panel"><h2 class="mini-title">Minimal neuron rule</h2><div class="code">receive(signal):
+    potential += signal
+    if potential >= threshold:
+        potential = 0
+        fire()
+        for each outgoing connection:
+            send(weight) to target</div><p class="hint">All connections are <strong>predefined</strong>: A → B and B → C. A firing event transmits through a connection; it does not create a new connection. A local learning rule can be added in a later experiment.</p></section>
+</div>
+<p class="footer">Demonstration uses arbitrary, unitless signal values, immediate event propagation, no leak, no refractory period, and no biological membrane-voltage units. It illustrates accumulation, threshold, firing, and connection weights, not an entire biological neuron.</p>
+</main>
+<script>
+'use strict';
+const config = { A: {threshold: 3, outgoing: [['B',1]]}, B:{threshold:2,outgoing:[['C',1]]}, C:{threshold:2,outgoing:[]} };
+const names = ['A','B','C'];
+let neurons, pulses;
+function init() {neurons = Object.fromEntries(names.map(name => [name, {potential:0, spikes:0}])); pulses = 0; document.getElementById('log').innerHTML='<div class="entry">No input delivered yet.</div>'; render([]); document.getElementById('status').textContent = 'Ready. Press “+1 Stimulus to A”.';}
+function step() {
+  pulses += 1;
+  const queue = [['A',1]];
+  const fired = [];
+  while(queue.length) {
+    const [name, strength] = queue.shift();
+    const neuron = neurons[name];
+    neuron.potential += strength;
+    if(neuron.potential >= config[name].threshold) {
+      neuron.potential = 0; neuron.spikes += 1; fired.push(name);
+      for(const [target, weight] of config[name].outgoing) queue.push([target,weight]);
+    }
+  }
+  return fired;
+}
+function render(fired) {
+  names.forEach(name => {
+    document.getElementById('value-'+name).textContent = `${neurons[name].potential} / ${config[name].threshold}`;
+    document.getElementById('spikes-'+name).textContent = `${neurons[name].spikes} spike${neurons[name].spikes===1?'':'s'}`;
+    const el = document.getElementById('neuron-'+name);
+    el.classList.toggle('fire',fired.includes(name));
+  });
+  document.getElementById('pulse-count').textContent=pulses;
+}
+function stimulate(count) {
+  let latest = [];
+  const log = document.getElementById('log');
+  if(pulses === 0) log.innerHTML='';
+  for(let i = 0;i<count;i++) {
+    const fired = step(); latest=fired;
+    const line = document.createElement('div');
+    line.className = 'entry'+(fired.length?' fire':'');
+    line.textContent = `Pulse ${String(pulses).padStart(2,'0')}: ${fired.length?'FIRE '+fired.join(' → '):'no spikes'}   |   A=${neurons.A.potential} B=${neurons.B.potential} C=${neurons.C.potential}`;
+    log.appendChild(line);
+  }
+  log.scrollTop=log.scrollHeight;
+  render(latest);
+  const countText = count > 1 ? `${count} new pulses delivered. ` : '';
+  document.getElementById('status').textContent = countText + (latest.length ? `${latest.join(' → ')} fired on pulse ${pulses}.` : `No neuron fired on pulse ${pulses}; input remains stored.`);
+}
+document.getElementById('pulse').addEventListener('click',()=>stimulate(1));
+document.getElementById('pulse3').addEventListener('click',()=>stimulate(3));
+document.getElementById('pulse12').addEventListener('click',()=>stimulate(12));
+document.getElementById('reset').addEventListener('click',init);
+init();
+</script>
+</body>
+</html>
