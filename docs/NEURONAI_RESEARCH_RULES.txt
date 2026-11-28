@@ -1,0 +1,71 @@
+NeuronAI — Core Research Workflow
+Version: 1.0 | Date: 2026-11-28
+
+MISSION
+Find the minimum mechanisms needed for learning, memory, adaptation, and potentially general intelligence. Do not assume that simply scaling up neuron count will produce AGI.
+
+CORE PRINCIPLE
+Code-first, experiment-driven research; use mathematics when it helps explain, test, or improve the rules.
+
+THE RESEARCH LOOP
+1. DESIGN SIMPLE RULES
+   Specify the smallest set of mechanisms needed for the hypothesis: neuron state, input events, firing conditions, connectivity, time handling, and learning rules. State the assumptions and what success should look like.
+
+2. IMPLEMENT IN CODE
+   Build one executable model of those rules. Prefer simple, transparent, efficient implementations before adding biological detail. For sparse spike-based activity, evaluate an event-driven approach.
+
+3. RUN CONTROLLED EXPERIMENTS
+   Test whether the network can learn, retain information, adapt, and generalize. Measure behavior, computational cost, and stability. Save configurations, random seeds, and results so that tests are reproducible.
+
+4. ANALYZE THE RESULTS
+   Use observations first, and mathematical models where useful, to explain why the system succeeds or fails. Mathematics describes and analyzes the rules; it is not a second simulation that must run beside the code.
+
+5. REVISE THE RULES
+   Change one mechanism or parameter group at a time, based on evidence. Compare against previous versions and simple baselines.
+
+6. REPEAT
+   Design rules -> Write code -> Run experiments -> Analyze with mathematics -> Revise rules -> Run experiments again.
+
+ENGINEERING GUIDELINES
+- Maintain a single working implementation, not separate competing 'math' and 'code' systems.
+- Use a simulation clock or timestamps; a neuron can calculate elapsed time as current_time - last_update when an event arrives. Do not continuously update every inactive neuron unless the model requires it.
+- A firing threshold alone is not a learning mechanism. Explicitly investigate synaptic plasticity, recurrent activity, memory, and temporal processing.
+- Prefer the simplest model that passes the chosen tests, but add complexity when experiments show it is necessary.
+- Separate three milestones: producing spikes, demonstrating learning, and demonstrating broader intelligence. None implies the next automatically.
+- Scaling should follow validated behavior, not replace validation.
+
+RESEARCH QUESTION
+What is the minimum set of neuronal mechanisms required for intelligent behavior to emerge?
+
+中文概要：先设计简单规则 -> 用代码实现 -> 跑可重复实验 -> 必要时用数学解释结果 -> 修改规则 -> 再实验。数学和代码不是两套独立系统；代码负责执行，数学帮助理解和验证。
+
+FIRST EXPERIMENT DEFINITION (Experiment 001 | Added 2026-11-28)
+See NEURONAI_PROJECT_GOALS.md for the full project charter and milestone criteria.
+Task: learn to distinguish 28x28 handwritten digits 0 and 1 using approximately 2,000 simple threshold-based processing units (proposed: 784 input encoders, 1,200 processing neurons, 2 output/readout units).
+Hypothesis: local changes to synaptic weights can produce generalization beyond a comparable fixed-weight network.
+Target: >=90% held-out binary classification accuracy (research target, not prediction), reproducible across random seeds; document controls, per-class results, runtime, memory, and connectivity.
+Caution: a threshold is a firing rule, not a learning mechanism. Successful classification alone does not establish learning, understanding, or AGI.
+Workflow: baseline -> local plasticity -> held-out evaluation -> ablation -> analysis -> revision.
+
+
+PHASE 002 — GLOBAL EVENT SCHEDULING AND SIMULTANEOUS SPIKES (2026-11-28)
+Goal: Replace the prototype's per-call temporary deque with a network-level event scheduler that handles incoming spikes with explicit simulation timestamps and well-defined same-time semantics. Preserve each neuron's own potential, threshold, and outgoing connections.
+
+Open research question (from project discussion): A deque pops and processes one event at a time, but many biological neurons can be active at nearly the same time. Will sequential event processing cause an unrealistically large delay, distort simultaneous input integration, or create a performance bottleneck as network size increases?
+
+Important distinction: Sequential processing takes wall-clock CPU time, but does not automatically imply a corresponding delay in simulated neural time. We must define simulated event time explicitly. At the same time, sequential updates CAN create order-dependent behavior if nominally simultaneous inputs are applied and threshold-tested one by one. Parallelism is not required for correct logical simultaneity, but batching may help both semantics and speed.
+
+Candidate approach:
+- Use one network-owned scheduler / priority queue for timed events (time, target, signal), rather than one queue per neuron.
+- Collect all signals arriving at a neuron at the same simulation timestamp; combine them before checking its threshold. Specify a deterministic policy for multiple outputs and resets.
+- Separate 'simultaneous arrivals' from causal downstream spikes, using explicit synaptic delays or discrete event rounds. Prevent zero-delay feedback loops from running forever.
+- Compare a simple timestamped deque or heap scheduler with a batched/vectorized time-step implementation, using equal model rules.
+
+Test plan / acceptance criteria:
+1. Same-time correctness: different ordering of simultaneous A->B and C->B arrivals produces the same B firing result and state.
+2. Timestamp correctness: simulated spike time is determined by the model's delay/time rules, not by how long Python spends popping events.
+3. Fidelity: check that expected signals are not lost or duplicated and that behavior is deterministic given the same seed and defined tie-breaking rules.
+4. Efficiency: record wall-clock runtime, peak memory, event throughput, and queue size at 3, 100, 1,000, and ~2,000 neurons; measure scaling with connectivity and activity.
+5. Design decision: keep whichever scheduler provides correct timing with lower resource cost for our experiments, rather than assuming all individual neurons must run in parallel.
+
+Status: Planned as the next scheduling/time-model milestone; NOT implemented or performance-tested yet. Experiment 000 remains the 3-neuron baseline. This Phase 002 goal does not replace Experiment 001's learning/classification goal.
