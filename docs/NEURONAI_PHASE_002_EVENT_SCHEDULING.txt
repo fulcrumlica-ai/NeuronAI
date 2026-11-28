@@ -1,0 +1,23 @@
+NeuronAI | Phase 002 Research Goal & Open Question
+
+PHASE 002 — GLOBAL EVENT SCHEDULING AND SIMULTANEOUS SPIKES (2026-11-28)
+Goal: Replace the prototype's per-call temporary deque with a network-level event scheduler that handles incoming spikes with explicit simulation timestamps and well-defined same-time semantics. Preserve each neuron's own potential, threshold, and outgoing connections.
+
+Open research question (from project discussion): A deque pops and processes one event at a time, but many biological neurons can be active at nearly the same time. Will sequential event processing cause an unrealistically large delay, distort simultaneous input integration, or create a performance bottleneck as network size increases?
+
+Important distinction: Sequential processing takes wall-clock CPU time, but does not automatically imply a corresponding delay in simulated neural time. We must define simulated event time explicitly. At the same time, sequential updates CAN create order-dependent behavior if nominally simultaneous inputs are applied and threshold-tested one by one. Parallelism is not required for correct logical simultaneity, but batching may help both semantics and speed.
+
+Candidate approach:
+- Use one network-owned scheduler / priority queue for timed events (time, target, signal), rather than one queue per neuron.
+- Collect all signals arriving at a neuron at the same simulation timestamp; combine them before checking its threshold. Specify a deterministic policy for multiple outputs and resets.
+- Separate 'simultaneous arrivals' from causal downstream spikes, using explicit synaptic delays or discrete event rounds. Prevent zero-delay feedback loops from running forever.
+- Compare a simple timestamped deque or heap scheduler with a batched/vectorized time-step implementation, using equal model rules.
+
+Test plan / acceptance criteria:
+1. Same-time correctness: different ordering of simultaneous A->B and C->B arrivals produces the same B firing result and state.
+2. Timestamp correctness: simulated spike time is determined by the model's delay/time rules, not by how long Python spends popping events.
+3. Fidelity: check that expected signals are not lost or duplicated and that behavior is deterministic given the same seed and defined tie-breaking rules.
+4. Efficiency: record wall-clock runtime, peak memory, event throughput, and queue size at 3, 100, 1,000, and ~2,000 neurons; measure scaling with connectivity and activity.
+5. Design decision: keep whichever scheduler provides correct timing with lower resource cost for our experiments, rather than assuming all individual neurons must run in parallel.
+
+Status: Planned as the next scheduling/time-model milestone; NOT implemented or performance-tested yet. Experiment 000 remains the 3-neuron baseline. This Phase 002 goal does not replace Experiment 001's learning/classification goal.
