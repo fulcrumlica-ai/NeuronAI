@@ -1,7 +1,7 @@
 NeuronAI | Phase 002 Research Goal & Open Question
 
-PHASE 002 — GLOBAL EVENT SCHEDULING AND SIMULTANEOUS SPIKES (2026-11-28)
-Goal: Replace the prototype's per-call temporary deque with a network-level event scheduler that handles incoming spikes with explicit simulation timestamps and well-defined same-time semantics. Preserve each neuron's own potential, threshold, and outgoing connections.
+PHASE 002 — SIMULATION TIME, MEMBRANE LEAK, AND SIMULTANEOUS SPIKES (2026-11-28)
+Goal: Add biologically motivated recovery toward resting potential (membrane leak) using event timestamps, while replacing the prototype's temporary deque with a network-level event scheduler and well-defined same-time semantics. Keep neuron-local state, thresholds, and outgoing connections; preserve Prototype 000 unchanged as the comparison baseline.
 
 Open research question (from project discussion): A deque pops and processes one event at a time, but many biological neurons can be active at nearly the same time. Will sequential event processing cause an unrealistically large delay, distort simultaneous input integration, or create a performance bottleneck as network size increases?
 
@@ -13,6 +13,30 @@ Candidate approach:
 - Separate 'simultaneous arrivals' from causal downstream spikes, using explicit synaptic delays or discrete event rounds. Prevent zero-delay feedback loops from running forever.
 - Compare a simple timestamped deque or heap scheduler with a batched/vectorized time-step implementation, using equal model rules.
 
+
+Additional Phase 002 mechanism — MEMBRANE POTENTIAL LEAK / TEMPORAL SUMMATION
+Research question: Does a neuron retain the effect of a previous stimulus indefinitely, or should its subthreshold potential drift back toward rest when no new stimulus arrives? Can we implement this without updating every neuron at every time step?
+
+Minimum model rules (candidate, not yet validated):
+- Represent potential as V = membrane potential relative to resting potential, so V_rest = 0 by convention. This is not an assertion that biological resting voltage is literally 0 mV.
+- Each neuron keeps tau (positive decay time constant, in the same time units as simulation timestamps) and last_update, in addition to potential, threshold, and outgoing connections.
+- On a timestamped input at time t, first compute dt = t - last_update (require dt >= 0), then update V <- V * exp(-dt / tau), set last_update <- t, add the combined incoming signal, and evaluate the firing threshold.
+- If threshold is reached, record a spike and apply the baseline's reset-to-rest policy. Refractory behavior and alternative resets remain separate research questions.
+- For multiple inputs to one neuron at exactly the same simulation time, decay that neuron's potential ONCE, sum all same-time input weights (including inhibitory weights), and check threshold ONCE. Do not fire after the first of several nominally simultaneous inputs.
+- Inactive neurons do not require periodic decay computation: use lazy/on-demand state updates when an input arrives or a state read is requested. For reads, compute the effective potential at requested time without accidentally changing model history.
+- Distinguish simulation timestamps from CPU wall-clock time. Synaptic events have explicit arrival times; use a positive minimum synaptic delay as the initial policy to prevent instantaneous recurrent loops. Revisit discrete same-time rounds if zero-delay connections are later required.
+- Compare an exponential decay rule against a simpler linear decay or finite window only if experiments justify the additional alternative; prefer the minimal correct implementation.
+
+Proposed validation experiments (keep tau, threshold, inputs, and units explicit):
+A. Temporal summation: threshold 2.5, tau 2 simulation-seconds, inputs +1 at t=0, 0.2, 0.4; expect firing on the third arrival (about 2.72 before reset).
+B. Widely spaced input: same neuron, inputs +1 at t=0, 4, 8; expect no firing because the potential leaks between arrivals.
+C. Ablation: repeat experiment B without leakage; expect accumulated input to reach threshold on the third arrival. Compare spike times and potential traces.
+D. Same-time correctness: permutations of excitatory and inhibitory signals targeting the same neuron at t must produce identical final potential, firing count, and scheduled outputs.
+E. Lazy-update correctness: compare event-triggered exponential decay against a high-resolution reference and document numerical error, especially over long silent intervals.
+F. Efficiency and reproducibility: report event count, wall-clock runtime, memory, and peak scheduler size across the Phase 002 neuron-count benchmarks using fixed seeds.
+
+Success criteria: Time spacing affects firing in the predicted direction; same-time results are order-independent under the defined policy; event-driven lazy decay agrees with its stated mathematical rule without per-millisecond updates; no learning or biological-realism claims are made based solely on spiking.
+
 Test plan / acceptance criteria:
 1. Same-time correctness: different ordering of simultaneous A->B and C->B arrivals produces the same B firing result and state.
 2. Timestamp correctness: simulated spike time is determined by the model's delay/time rules, not by how long Python spends popping events.
@@ -20,4 +44,4 @@ Test plan / acceptance criteria:
 4. Efficiency: record wall-clock runtime, peak memory, event throughput, and queue size at 3, 100, 1,000, and ~2,000 neurons; measure scaling with connectivity and activity.
 5. Design decision: keep whichever scheduler provides correct timing with lower resource cost for our experiments, rather than assuming all individual neurons must run in parallel.
 
-Status: Planned as the next scheduling/time-model milestone; NOT implemented or performance-tested yet. Experiment 000 remains the 3-neuron baseline. This Phase 002 goal does not replace Experiment 001's learning/classification goal.
+Status: Planned as the next time/leak/scheduling milestone; membrane leak, tests, and scheduler are NOT implemented or performance-tested yet. Experiment 000 remains the 3-neuron baseline. This Phase 002 goal does not replace Experiment 001's learning/classification goal.
