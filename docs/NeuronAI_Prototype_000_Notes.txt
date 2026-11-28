@@ -1,0 +1,55 @@
+NEURONAI PROTOTYPE 000 — THREE CONNECTED THRESHOLD NEURONS
+2026-11-28
+
+Purpose
+-------
+Demonstrate that repeatedly stimulating one simple neuron causes threshold
+firing and event propagation through a three-neuron chain.
+This is a technical precursor to Experiment 001 (digit 0-vs-1 learning).
+
+Architecture
+------------
+External input (+1 per button press) -> A -> B -> C
+A threshold = 3; B threshold = 2; C threshold = 2.
+A-to-B weight = +1; B-to-C weight = +1.
+Initially all potentials are zero.
+
+Minimal Rule
+------------
+When a neuron receives a signal, add it to its stored potential.
+If potential >= threshold, emit one spike, reset potential to 0, and
+send the configured weight to every postsynaptic neuron.
+Propagation occurs immediately using an event queue; inactive neurons
+are not updated. No differential equations are evaluated in runtime.
+
+Expected Observations
+---------------------
+1 pulse:  A=1, B=0, C=0; no spikes
+2 pulses: A=2, B=0, C=0; no spikes
+3 pulses: A fires; B=1
+6 pulses: A and B fire; C=1
+12 pulses: A, B and C fire; all potentials reset
+Total spikes after 12 pulses: A=4, B=2, C=1.
+
+How to run
+----------
+Python 3.9+: python NeuronAI_Prototype_000.py
+Python tests: python NeuronAI_Prototype_000.py --test
+Browser visualization: open NeuronAI_Prototype_000_Interactive.html
+
+Caveats
+-------
+These are unitless signals rather than biophysical membrane voltages.
+No leak, time scale, refractory period, dendrites, stochasticity,
+synaptic plasticity, learning or memory consolidation are implemented.
+The connections are created when the network is set up, NOT when a
+neuron fires. Firing uses an existing connection.
+
+What this DOES show: state, weighted connectivity, threshold spikes,
+sequential propagation, and a simple event-driven implementation.
+What this DOES NOT show: neurons learning to classify or forming new
+connections; that requires additional experimentally tested rules.
+
+Next scientific step: test input spacing and a leak parameter to see
+whether fast and slow stimulus trains lead to different responses,
+then investigate simple local synaptic plasticity.
