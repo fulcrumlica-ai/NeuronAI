@@ -39,6 +39,9 @@ Updated: 2026-11-29
 - [ ] Compare spike timing, response to mixed inputs, runtime and memory on CPU; evaluate GPU batching later.
 - [ ] Select the simplest adequate model based on controlled experiments, not assumed optimality.
 
+- [ ] Model 1: integer activation state, with additive excitation/subtractive inhibition or temporary fixed-point modulation of future excitatory weights. Include recovery toward rest: store last update time and apply a bounded integer leak based on elapsed simulation time (candidate: one unit per interval, clamped toward zero; preserve fractional elapsed intervals). Avoid polling inactive neurons; compare against periodic updates. Define reset, inhibition expiry and rounding policies. Benchmark rather than assume integer arithmetic is faster.
+- [ ] Model 2: independent excitatory/inhibitory sliding windows; expire old events rather than explicitly simulate voltage leak. Compare memory and runtime with Model 1; define expiration-triggered firing policy.
+
 ## Research loop
 Define hypothesis → implement minimal rule → test and save results → explain and revise → rerun controlled tests. Scale only after validating behavior.
 
