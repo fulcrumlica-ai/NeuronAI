@@ -45,6 +45,8 @@ Updated: 2026-11-29
   - Illustrative parameters: W=10 ms, threshold=3, refractory duration=2 ms; not biological constants. Compare spike timing, repeated firing, mixed inputs, memory and CPU runtime.
 - [ ] Model 3 — dual sliding time windows: separate excitatory and inhibitory validity durations and histories; combine their effective contributions for firing decisions. Detailed rules to be developed next. Compare with Model 2 under identical input schedules.
 
+- [ ] Time-bucket optimization (Models 2 and 3, not a separate neuron mechanism): aggregate incoming excitatory/inhibitory counts or weighted sums into fixed-duration bins, e.g. 2 ms bins for a 10 ms window. Use a circular buffer with bucket timestamps and running totals; subtract expired bucket totals and clear/reuse slots rather than delete individual events. Advance lazily on events, including long silent gaps; preserve same-time batching and refractory semantics. Five aligned bins cover 10 ms at bucket boundaries; arbitrary query times may require a partial boundary bin or an approximation. Compare against exact timestamp queues for spike timing, memory, CPU throughput and later GPU batching. Bucket width is provisional; no performance advantage is assumed before testing.
+
 ## Research loop
 Define hypothesis → implement minimal rule → test and save results → explain and revise → rerun controlled tests. Scale only after validating behavior.
 
