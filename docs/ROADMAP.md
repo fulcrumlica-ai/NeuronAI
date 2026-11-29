@@ -47,6 +47,13 @@ Updated: 2026-11-29
 
 - [ ] Time-bucket optimization (Models 2 and 3, not a separate neuron mechanism): aggregate incoming excitatory/inhibitory counts or weighted sums into fixed-duration bins, e.g. 2 ms bins for a 10 ms window. Use a circular buffer with bucket timestamps and running totals; subtract expired bucket totals and clear/reuse slots rather than delete individual events. Advance lazily on events, including long silent gaps; preserve same-time batching and refractory semantics. Five aligned bins cover 10 ms at bucket boundaries; arbitrary query times may require a partial boundary bin or an approximation. Compare against exact timestamp queues for spike timing, memory, CPU throughput and later GPU batching. Bucket width is provisional; no performance advantage is assumed before testing.
 
+### High-priority cross-model mechanism — Coincidence detection
+- [ ] HIGH IMPORTANCE: evaluate coincidence detection across Models 1–3 as a candidate foundational capability for temporal information processing, not a proven universal requirement.
+- [ ] Track distinct presynaptic source IDs and arrival times within a configurable short coincidence window. Compare repeated spikes from one source with near-simultaneous spikes from multiple sources at matched total input strength.
+- [ ] Test a source-diversity threshold (e.g., two distinct sources within 2 ms), optionally combined with the existing firing threshold, inhibition and refractory rules. Parameters are illustrative, not finalized.
+- [ ] Use the shared event scheduler and same-time batching; compare exact timestamps with bucket approximations that preserve source identity where required.
+- [ ] Run ablations with and without explicit coincidence detection; measure temporal discrimination, spike timing, memory and CPU throughput, and later GPU suitability. Determine whether existing integration already provides adequate coincidence sensitivity.
+
 ## Research loop
 Define hypothesis → implement minimal rule → test and save results → explain and revise → rerun controlled tests. Scale only after validating behavior.
 
