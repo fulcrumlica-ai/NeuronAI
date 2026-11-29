@@ -1,6 +1,6 @@
 # NeuronAI Roadmap
 
-Updated: 2026-11-28
+Updated: 2026-11-29
 
 ## Prototype 000 — three-neuron baseline (implemented)
 - [x] Simple neuron state and threshold firing
@@ -30,7 +30,16 @@ Updated: 2026-11-28
 - [ ] Benchmark at 3 / 100 / 1,000 / ~2,000 neurons; track runtime, memory, throughput, and event queue growth
 - [ ] Compare event-driven and batched/vectorized approaches under equivalent rules
 
+## Phase 003 — excitation, inhibition and firing-threshold model construction (planned)
+- [ ] Determine minimal neuron-local rules for excitatory and inhibitory integration and firing thresholds.
+- [ ] Prioritize independent excitatory and inhibitory sliding time windows (candidate, not established biological law); compare against a shared window and Phase 002 LIF baseline.
+- [ ] Compare subtractive inhibition and temporary effective-weight modulation; vary window lengths, weights, threshold and arrival timing.
+- [ ] Define simultaneous arrivals, expiration-triggered checks, reset and refractory policies; test order independence.
+- [ ] Investigate selective and dynamic inhibition only if simpler rules prove insufficient.
+- [ ] Compare spike timing, response to mixed inputs, runtime and memory on CPU; evaluate GPU batching later.
+- [ ] Select the simplest adequate model based on controlled experiments, not assumed optimality.
+
 ## Research loop
 Define hypothesis → implement minimal rule → test and save results → explain and revise → rerun controlled tests. Scale only after validating behavior.
 
-**Status boundary:** Experiment 001 and Phase 002 have not been run or benchmarked. No claim about 2,000-unit accuracy or speed is currently supported.
+**Status boundary:** Experiment 001 and Phases 002–003 have not been run or benchmarked. No claim about 2,000-unit accuracy or speed is currently supported.
