@@ -1,6 +1,6 @@
 # NeuronAI Roadmap
 
-Updated: 2026-11-29
+Updated: 2026-12-17
 
 ## Prototype 000 — three-neuron baseline (implemented)
 - [x] Simple neuron state and threshold firing
@@ -53,6 +53,17 @@ Updated: 2026-11-29
 - [ ] Test a source-diversity threshold (e.g., two distinct sources within 2 ms), optionally combined with the existing firing threshold, inhibition and refractory rules. Parameters are illustrative, not finalized.
 - [ ] Use the shared event scheduler and same-time batching; compare exact timestamps with bucket approximations that preserve source identity where required.
 - [ ] Run ablations with and without explicit coincidence detection; measure temporal discrimination, spike timing, memory and CPU throughput, and later GPU suitability. Determine whether existing integration already provides adequate coincidence sensitivity.
+
+## Decision update — 2026-12-17: two parallel propagation paths (planned)
+
+Retain outgoing synapses in each neuron's connection list (target ID, signed weight, optional propagation delay). Compare two execution paths independently of the neuron model:
+
+- Path A — Global Event Schedule: on firing, traverse outgoing connections and enqueue deliveries at simulation time plus delay. Advance to the next event; batch equal-time inputs per target before threshold evaluation. Schedule expiry and refractory release when they can trigger firing. No wall-clock sleeping.
+- Path B — Direct Broadcasting: on firing, traverse the same outgoing connections and deliver directly to target neurons without a global future-event queue. Start with immediate delivery as a baseline; document traversal-order dependence and guard against unbounded recursive feedback. Also test synchronous round-based broadcasting (buffer outgoing inputs, apply together next round) as an order-controlled variant. Rounds may represent fixed time steps; arbitrary delays require additional buffering or scheduling.
+
+Compare both paths using identical topology, weights, input streams, reset rules and seeds wherever semantics permit. Test chains, converging excitation/inhibition, feedback loops and coincidence detection. Measure spike traces, order sensitivity, runtime, peak memory and throughput. Compare equivalent fixed-delay semantics separately from experiments that intentionally differ in timing. Neither path is presumed faster or selected as final.
+
+Current active neuron candidates: M1 floating-point state (Float32 baseline, explicit recovery rule) and M2 single sliding window. The earlier integer representation and M3 dual-window design remain historical/deferred candidates, not current core models. Coincidence detection remains high importance for both active models. No implementation or benchmark is claimed by this decision.
 
 ## Research loop
 Define hypothesis → implement minimal rule → test and save results → explain and revise → rerun controlled tests. Scale only after validating behavior.
